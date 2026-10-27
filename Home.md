@@ -1,0 +1,31 @@
+# Recetor OFDM IEEE 802.11a — GNU Radio
+
+Bem-vindo à Wiki do projeto desenvolvido no âmbito da unidade curricular de **Comunicações Digitais**, do Mestrado em Engenharia Eletrotécnica e de Computadores da Faculdade de Engenharia da Universidade do Porto (FEUP).
+
+Esta Wiki tem como objetivo documentar o desenvolvimento do projeto, incluindo os conceitos teóricos estudados, a implementação do recetor IEEE 802.11a em GNU Radio, as experiências realizadas e a análise dos resultados obtidos.
+
+## Documentação do Projeto
+
+O trabalho está organizado por semanas, seguindo o guião de acompanhamento disponibilizado pela unidade curricular.
+
+| Semana | Tema |
+|--------|------|
+| 1 | Fundamentos OFDM e deteção de tramas |
+| 2 | Sincronização inicial — OFDM Sync Short |
+| 3 | Correção do desvio de frequência — OFDM Sync Long |
+| 4 | Alinhamento temporal dos símbolos OFDM |
+| 5 | Correção de fase |
+| 6 | Equalização do canal e descodificação do campo SIGNAL |
+| 7 | Desmodulação e descodificação dos dados |
+| 8 | Validação e testes do recetor |
+
+Cada página semanal apresenta os objetivos, a fundamentação teórica, os procedimentos experimentais, os resultados e as respetivas conclusões.
+
+## Código e Resultados
+
+Os diagramas GNU Radio, scripts e resultados experimentais encontram-se disponíveis no [repositório GitHub do projeto](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG).
+
+## Referências
+
+- [gr-ieee802-11 — Bastian Bloessl](https://github.com/bastibl/gr-ieee802-11)
+- Bloessl, B., Segata, M., Sommer, C., & Dressler, F. (2013). *An IEEE 802.11a/g/p OFDM Receiver for GNU Radio*.

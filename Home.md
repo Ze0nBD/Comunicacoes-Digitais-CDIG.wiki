@@ -10,7 +10,7 @@ O trabalho está organizado por semanas, seguindo o guião de acompanhamento dis
 
 | Semana | Tema |
 |--------|------|
-| 1 | Fundamentos OFDM e deteção de tramas |
+| 1 | [[Semana 1 - Fundamentos OFDM e Detecao de Tramas|Fundamentos OFDM e deteção de tramas]] |
 | 2 | Sincronização inicial — OFDM Sync Short |
 | 3 | Correção do desvio de frequência — OFDM Sync Long |
 | 4 | Alinhamento temporal dos símbolos OFDM |

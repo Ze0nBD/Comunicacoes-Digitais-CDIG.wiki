@@ -10,7 +10,7 @@ Os objetivos específicos são:
 - Analisar a máquina de estados implementada no bloco (`SEARCH` e `COPY`).
 - Compreender os parâmetros `Threshold` e `Min Plateau`.
 - Avaliar experimentalmente o efeito destes parâmetros no número de deteções.
-- Identificar limitações do método e preparar uma demonstração controlada de falha.
+- Identificar limitações do método e demonstrar, com um sinal de referência, uma situação de falha de deteção.
 
 O trabalho dá continuidade à [Semana 1 — Fundamentos OFDM e Deteção de Tramas](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-1-%E2%80%90-Fundamentos-OFDM-e-Detecao-de-Tramas).
 
@@ -95,6 +95,8 @@ O `Tag Debug` foi configurado para filtrar a chave `wifi_start`. Inicialmente, a
 | Janela da potência | 64 amostras |
 | `Tag Debug` | Tipo Complex; filtro `wifi_start` |
 
+Para a experiência de referência foram também criados `semana2_falha_deteccao.grc`, para gerar o sinal Wi-Fi de teste, e `semana2_teste_falha.grc`, para o analisar com a normalização regularizada.
+
 O `Throttle` foi usado apenas para controlar a velocidade de reprodução. Não altera a frequência de amostragem com que os dados foram originalmente adquiridos. O nível de *trigger* do `QT GUI Time Sink` também é independente do `Threshold` usado pelo detetor.
 
 ## 5. Procedimento Experimental
@@ -162,15 +164,80 @@ Os resultados mostram que tanto o limiar de autocorrelação como a duração m�
 
 O uso de valores pouco restritivos pode produzir muitas etiquetas, incluindo potenciais deteções repetidas. Por outro lado, valores demasiado exigentes podem impedir a identificação de regiões com características compatíveis com a sequência curta de treino.
 
-Foram identificadas as seguintes limitações e questões em aberto:
+Foram identificadas as seguintes limitações e questões em aberto. A experiência controlada, detalhada nas Secções 7.1–7.3, permitiu validar especificamente a falha causada por um limiar excessivo e identificar um possível mecanismo de falsas deteções numéricas:
 
-1. **Falsos alarmes e deteções perdidas:** ainda não foram identificadas, de forma independente, as posições verdadeiras dos preâmbulos no segmento analisado. Logo, não é possível calcular uma taxa de falsos alarmes ou de deteção correta.
+1. **Falsos alarmes e deteções perdidas:** na gravação do Moodle não foram identificadas, de forma independente, as posições verdadeiras dos preâmbulos; por isso, não é possível calcular taxas de deteção ou de falsos alarmes para esse conjunto de dados. A experiência com sinal conhecido, descrita adiante, permite uma demonstração controlada da perda de deteção.
 2. **Dependência dos parâmetros:** o desempenho depende do `Threshold`, de `Min Plateau`, da duração do plateau e das características do sinal e do ruído.
 3. **Redeteção no estado COPY:** a lógica associada a `MIN_GAP` pode gerar etiquetas sucessivas durante regiões prolongadas de correlação elevada.
 4. **Duração limitada do encaminhamento:** o código utiliza `MAX_SAMPLES`, embora a deteção de um novo início possa reiniciar a contagem. Esta escolha pode limitar o tratamento de algumas tramas.
 5. **Posições das etiquetas:** os offsets observados em `Tag Debug` pertencem à saída do detetor e não identificam diretamente a posição original no ficheiro.
 
-A configuração `Threshold = 0,80` constitui um **candidato a demonstração de falha por perda de deteção**, visto que não originou etiquetas. Para demonstrar conclusivamente uma falha perante uma trama real, será necessário confirmar que existe pelo menos um preâmbulo válido no segmento utilizado, por exemplo através de uma transmissão de teste conhecida ou de validação posterior na cadeia de receção.
+A experiência sobre a gravação do Moodle indicou que `Threshold = 0,80` pode impedir a deteção. O ensaio posterior com sinal Wi-Fi gerado pelo próprio GNU Radio permitiu confirmar esta falha num caso controlado, após estabilizar numericamente a normalização.
+
+### 7.1. Demonstração controlada com um sinal Wi-Fi conhecido
+
+Para complementar os ensaios com a gravação do Moodle, foi criada uma experiência controlada a partir do exemplo `wifi_loopback.grc` do `gr-ieee802-11`. O transmissor `WiFi PHY Hier` foi configurado para **20 MHz**, e as amostras foram recolhidas após `Packet Pad2`, que introduz períodos de preenchimento entre transmissões. O sinal foi guardado em `semana2_wifi_gerado.bin` através de `Head` e `File Sink`.
+
+O ficheiro contém **200 000 amostras complexas** (`complex64`), correspondentes a **10 ms** a 20 MS/s. A análise das amostras identificou **99 regiões periódicas de treino**, separadas por **2021 amostras** (101,05 µs). No plateau, a métrica normalizada aproxima-se de **0,75**, de acordo com a utilização de janelas de 48 amostras para a autocorrelação e de 64 amostras para a energia.
+
+![Preâmbulo Wi-Fi: influência do limiar de deteção](https://raw.githubusercontent.com/Ze0nBD/Comunicacoes-Digitais-CDIG/main/resultados/semana2_preambulo_limiares.png)
+
+*Figura: aproximação de um único preâmbulo do sinal gerado, com a autocorrelação normalizada e os limiares de 0,56 e 0,80. O plateau situa-se perto de 0,75: ultrapassa o primeiro limiar mas não o segundo. O eixo temporal indica a posição na gravação.*
+
+### 7.2. Deteções anómalas e instabilidade numérica
+
+Numa primeira fase, sem proteção do denominador, a execução do `WiFi Sync Short` sobre o sinal gerado produziu **105 etiquetas `wifi_start`** com `Threshold = 0,56`. Surgiram também etiquetas com limiares **0,80** (7 etiquetas), **0,90** (13 etiquetas) e até **1,00**, apesar de o plateau observado ser próximo de 0,75. Estas contagens não são necessariamente monótonas: as decisões alteram as transições entre os estados `SEARCH` e `COPY` e os pontos em que surgem novas etiquetas.
+
+Para investigar este comportamento, foi reconstruída em Python a métrica utilizada no GNU Radio:
+
+$$
+c[n]=\frac{|a[n]|}{E[n]}
+$$
+
+O cálculo de referência, realizado em precisão elevada sobre o ficheiro gerado, apresentou um **máximo de cerca de 0,75033**. O sinal contém períodos de silêncio com amostras nulas; nessas regiões, o denominador pode tornar-se zero. Uma simulação com acumulação em `float32` reproduziu valores infinitos da divisão, compatíveis com o aparecimento de deteções espúrias. Esta simulação constitui evidência do **mecanismo numérico possível**, mas não demonstra isoladamente que cada etiqueta anómala do GNU Radio tenha exatamente essa origem.
+
+![Comparação das deteções antes e depois da regularização](https://raw.githubusercontent.com/Ze0nBD/Comunicacoes-Digitais-CDIG/main/resultados/semana2_comparacao_protecao.png)
+
+*Figura: número de etiquetas `wifi_start` registadas no GNU Radio, antes e depois de adicionar 0,001 ao denominador, para os mesmos 200 000 pontos do sinal gerado. O gráfico apresenta contagens de deteções, não de tramas descodificadas. A redução é compatível com a eliminação de deteções espúrias, mas não identifica por si só a origem exata de cada tag.*
+
+Para testar a hipótese no próprio diagrama, inseriu-se um bloco `Add Const` com valor **0,001**, entre o `Moving Average` da energia (64 amostras) e a entrada do denominador do `Divide`:
+
+$$
+c_{\varepsilon}[n]=\frac{|a[n]|}{E[n]+\varepsilon},\qquad \varepsilon=0,001.
+$$
+
+Com a mesma gravação, o mesmo `Min Plateau = 2` e a mesma janela de 48 amostras, obtiveram-se os seguintes resultados:
+
+| Threshold | Proteção do denominador | Etiquetas `wifi_start` |
+|---:|---|---:|
+| 0,56 | Não | 105 |
+| 0,80 | Não | 7 |
+| 0,90 | Não | 13 |
+| 1,00 | Não | Foram observadas etiquetas |
+| **0,56** | **Sim, +0,001** | **99** |
+| **0,80** | **Sim, +0,001** | **0** |
+| **1,00** | **Sim, +0,001** | **0** |
+
+Com a normalização regularizada e `Threshold = 0,56`, todas as **99 etiquetas** surgiram com intervalos de **2021 amostras**: os 98 intervalos sucessivos foram iguais. Esta periodicidade coincide com os 99 padrões de treino identificados no ficheiro. Em contrapartida, com `Threshold = 0,80`, **não foi gerada nenhuma etiqueta**, apesar de o mesmo ficheiro continuar a conter os preâmbulos. Esta constitui uma **demonstração controlada de falha de deteção por limiar excessivo**.
+
+### 7.3. Limites da regularização e implicações
+
+A constante `0,001` foi adequada à amplitude do **sinal sintético usado neste ensaio**, cuja energia acumulada durante as transmissões é muito superior a esse valor. **Não deve ser considerada universal**: num sinal muito mais fraco, uma constante fixa pode reduzir artificialmente a métrica e provocar perdas de deteção.
+
+Uma solução mais robusta consiste em verificar se a energia ultrapassa um limiar mínimo antes de efetuar a divisão:
+
+$$
+c[n]=
+\begin{cases}
+\dfrac{|a[n]|}{E[n]}, & E[n]>E_{\min} \\
+0, & E[n]\leq E_{\min}
+\end{cases}
+$$
+
+O valor de $E_{\min}$ deve ser escolhido de acordo com a escala de potência e com o nível de ruído, idealmente de forma adaptativa. Também é relevante avaliar a estabilidade numérica dos blocos utilizados para calcular as somas móveis.
+
+**Conclusão da demonstração:** no sinal Wi-Fi conhecido, o algoritmo detetou 99 regiões periódicas com `Threshold = 0,56` após regularização, mas nenhuma com `Threshold = 0,80`. Foram ainda observadas deteções anómalas sem proteção numérica, eliminadas nesta experiência com a regularização. As contagens anteriores sobre a gravação do Moodle mantêm-se como resultados observados da implementação original, mas não permitem distinguir, sem validação independente, tramas reais de falsas deteções.
+
 
 ## 8. Conclusões
 
@@ -178,9 +245,9 @@ Nesta segunda fase foi estudado o funcionamento do `WiFi Sync Short`, incluindo 
 
 Os sete ensaios realizados mostraram que o aumento do `Threshold` ou do `Min Plateau` pode reduzir substancialmente o número de deteções. Foi também observada uma relação entre deteções sucessivas e a constante `MIN_GAP`, o que merece atenção na avaliação da robustez do algoritmo.
 
-Os resultados caracterizam a **sensibilidade da decisão de deteção**, mas não permitem ainda determinar a qualidade das deteções sem uma referência independente das tramas válidas.
+Os resultados sobre a gravação do Moodle caracterizam a **sensibilidade da decisão de deteção**, mas não permitem determinar a qualidade de cada deteção sem referência independente. A experiência adicional com um sinal Wi-Fi conhecido confirmou **99 deteções periódicas para `Threshold = 0,56` e zero para `Threshold = 0,80`**, com proteção numérica do denominador. Foi também identificado o risco de deteções espúrias durante períodos de energia nula ou muito reduzida.
 
-Como continuação, pretende-se validar uma situação controlada de falha e avançar para o estudo do **WiFi Sync Long**, associado à correção do desvio de frequência e à sincronização temporal.
+Como continuação, pretende-se avançar para o estudo do **WiFi Sync Long**, associado à correção do desvio de frequência e à sincronização temporal.
 
 ## 9. Referências
 

@@ -71,7 +71,7 @@ d_freq_offset_short - d_freq_offset
 Por isso, o campo `Value` da etiqueta representa a **estimativa combinada** segundo a convenção de sinais da implementação, e não apenas a componente residual estimada na LTS. As unidades são **radianos por amostra**. A conversão para hertz é:
 
 $$
-\widehat{\Delta f}=\frac{F_s}{2\pi}\,\widehat{\Delta\omega}.
+\widehat{\Delta f}=\frac{F_s}{2\pi}\widehat{\Delta\omega}
 $$
 
 ## 4. Testes controlados com desvio de frequência conhecido
@@ -106,7 +106,7 @@ Para cada par de blocos de 64 amostras, foi calculado:
 $$
 C=\sum_{k=0}^{63} y[k+64]y^*[k],
 \qquad
-\widehat{\Delta f}_{res}=\frac{F_s}{2\pi\,64}\arg(C).
+\widehat{\Delta f}_{res}=\frac{F_s}{2\pi\cdot64}\arg(C)
 $$
 
 Nos **99 pares de LTS** analisados, obteve-se um **desvio residual médio de aproximadamente +0.00022 Hz**, praticamente nulo em comparação com os −20 000 Hz introduzidos. A diferença de fase esperada antes da correção era **−23,04°** entre duas repetições separadas por 64 amostras; depois da correção ficou aproximadamente em **0°**.

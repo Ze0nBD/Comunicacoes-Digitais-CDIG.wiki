@@ -12,7 +12,7 @@ O trabalho está organizado por semanas, seguindo o guião de acompanhamento dis
 |--------|------|
 | 1 | [Fundamentos OFDM e deteção de tramas](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-1-%E2%80%90-Fundamentos-OFDM-e-Detecao-de-Tramas) |
 | 2 | [WiFi Sync Short — Deteção de Tramas e Análise de Parâmetros](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-2-%E2%80%94-WiFi-Sync-Short:-Dete%C3%A7%C3%A3o-de-Tramas-e-An%C3%A1lise-de-Par%C3%A2metros) |
-| 3 | Correção do desvio de frequência — OFDM Sync Long |
+| 3 | [WiFi Sync Long e correção do desvio de frequência](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-3-%E2%80%94-WiFi-Sync-Long-e-corre%C3%A7%C3%A3o-do-desvio-de-frequ%C3%AAncia) |
 | 4 | Alinhamento temporal dos símbolos OFDM |
 | 5 | Correção de fase |
 | 6 | Equalização do canal e descodificação do campo SIGNAL |

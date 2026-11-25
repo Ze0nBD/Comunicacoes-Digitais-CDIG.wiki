@@ -15,7 +15,7 @@ O trabalho está organizado por semanas, seguindo o guião de acompanhamento dis
 | 3 | [WiFi Sync Long e correção do desvio de frequência](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-3-%E2%80%94-WiFi-Sync-Long-e-corre%C3%A7%C3%A3o-do-desvio-de-frequ%C3%AAncia) |
 | 4 | [Alinhamento temporal dos símbolos OFDM](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-4-%E2%80%94-Alinhamento-temporal-dos-s%C3%ADmbolos-OFDM) |
 | 5 | [Correção de fase](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-5-%E2%80%94-Corre%C3%A7%C3%A3o-do-Desvio-de-Fase) |
-| 6 | Equalização do canal e descodificação do campo SIGNAL |
+| 6 | [Equalização do canal e descodificação do campo SIGNAL](https://github.com/Ze0nBD/Comunicacoes-Digitais-CDIG/wiki/Semana-6-%E2%80%94-Equaliza%C3%A7%C3%A3o-dos-S%C3%ADmbolos-OFDM-e-Descodifica%C3%A7%C3%A3o-do-Campo-SIGNAL) |
 | 7 | Desmodulação e descodificação dos dados |
 | 8 | Validação e testes do recetor |
 

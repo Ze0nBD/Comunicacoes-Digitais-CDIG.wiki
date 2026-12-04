@@ -1,4 +1,4 @@
-# Melhorias – Fase 4 – Avaliação quantitativa do desempenho do recetor
+# Melhorias — Fase 4 — Avaliação quantitativa do desempenho do recetor
 
 ## Objetivos
 

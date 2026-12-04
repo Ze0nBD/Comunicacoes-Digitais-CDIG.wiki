@@ -242,8 +242,6 @@ A Fase 3 introduziu uma alteração concreta à cadeia de processamento do recet
 
 A integração foi validada em tempo real nas bandas de 2,4 e 5 GHz, incluindo a identificação de pontos de acesso. O threshold original de 0,50 foi mantido e não se avançou para um detetor adaptativo. O limite inferior fixo depende da escala do sinal, pelo que a robustez em amplitudes e condições diferentes permanece uma limitação a considerar.
 
-Considera-se concluída a melhoria da deteção de tramas. A Fase 4 será dedicada à avaliação de soft decisions na descodificação de Viterbi, procurando aproveitar a informação de confiança dos símbolos equalizados em vez de utilizar exclusivamente decisões rígidas. A alteração deverá ser comparada com a implementação original em condições controladas, sem repetir a avaliação extensiva dos equalizadores.
-
 ## Referências
 
 - [GNU Radio 3.10.12 — implementação do Rail](https://github.com/gnuradio/gnuradio/blob/v3.10.12.0/gr-analog/lib/rail_ff_impl.cc)

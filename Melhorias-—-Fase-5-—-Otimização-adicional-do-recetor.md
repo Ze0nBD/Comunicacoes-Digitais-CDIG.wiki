@@ -156,4 +156,6 @@ A avaliação experimental permitiu identificar a filtragem passa-baixo como uma
 
 O DC Blocker e o AGC2, nas configurações experimentadas, não justificaram a sua inclusão no recetor final. A seleção das melhorias foi, assim, fundamentada em resultados quantitativos, evitando acrescentar complexidade desnecessária ao sistema.
 
-Na fase seguinte será desenvolvida uma demonstração prática da transmissão e receção de mensagens, seguida da validação final do projeto.
+Após a conclusão desta fase, foi ainda explorada a possibilidade de transmitir e receber mensagens utilizando um único ADALM-PLUTO em full-duplex. Embora tenha sido validada a geração das tramas MAC, não foi possível confirmar a recuperação das mensagens através da receção RF, tendo sido observadas limitações na transferência de amostras.
+
+Considerou-se concluído o desenvolvimento do recetor com as melhorias introduzidas nas cinco fases. A comunicação bidirecional e a transferência de ficheiros ficam como propostas de trabalho futuro.
